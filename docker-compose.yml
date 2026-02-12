@@ -1,0 +1,25 @@
+services:
+  polytech:
+    build: ./Polytech
+    ports:
+      - "8084:8084"
+    environment:
+      - PORT=8084
+      - DB_HOST=polytech-db
+      - DB_PORT=5432
+      - DB_USER=polytech
+      - DB_PASSWORD=polytech
+      - DB_NAME=polytech
+      - DB_SSLMODE=disable
+    depends_on:
+      - polytech-db
+  polytech-db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=polytech
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./Polytech/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
