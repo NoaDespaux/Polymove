@@ -7,12 +7,14 @@ services:
       - PORT=8084
       - DB_HOST=polytech-db
       - DB_PORT=5432
-      - DB_USER=polytech
-      - DB_PASSWORD=polytech
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
       - DB_NAME=polytech
       - DB_SSLMODE=disable
+      - ERASMUMU_URL=http://erasmumu:8085
     depends_on:
       - polytech-db
+      - erasmumu
   polytech-db:
     image: postgres:16-alpine
     environment:
@@ -23,3 +25,21 @@ services:
       - "5433:5432"
     volumes:
       - ./Polytech/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+
+  erasmumu:
+    build: ./Erasmumu
+    ports:
+      - "8085:8085"
+    environment:
+      - PORT=8085
+      - MONGO_URI=mongodb://erasmumu-db:27017
+      - MONGO_DB=erasmumu
+      - MONGO_COLLECTION=offers
+    depends_on:
+      - erasmumu-db
+  erasmumu-db:
+    image: mongo:7
+    ports:
+      - "27018:27017"
+
