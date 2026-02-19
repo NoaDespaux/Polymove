@@ -1,0 +1,57 @@
+package main
+
+import (
+	"log"
+	"net/http"
+	"time"
+
+	_ "github.com/lib/pq"
+
+	"polymove/polytech/client"
+	"polymove/polytech/config"
+	"polymove/polytech/db"
+	"polymove/polytech/handler"
+	"polymove/polytech/middleware"
+	"polymove/polytech/repository"
+	"polymove/polytech/service"
+)
+
+func main() {
+	dbConfig := config.LoadDatabaseConfig()
+	serverConfig := config.LoadServerConfig()
+	erasmumuConfig := config.LoadErasmumuConfig()
+
+	database, err := db.ConnectDatabase(dbConfig)
+	if err != nil {
+		log.Fatalf("db error: %v", err)
+	}
+	defer database.Close()
+
+	studentRepo := repository.NewStudentRepository(database)
+	internshipRepo := repository.NewInternshipRepository(database)
+
+	erasmumuClient := client.NewErasmumuClient(erasmumuConfig.BaseURL)
+
+	studentService := service.NewStudentService(studentRepo)
+	internshipService := service.NewInternshipService(internshipRepo, studentRepo, erasmumuClient)
+
+	studentHandler := handler.NewStudentHandler(studentService)
+	internshipHandler := handler.NewInternshipHandler(internshipService)
+	healthHandler := handler.NewHealthHandler()
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/healthz", healthHandler.HandleHealthz)
+	studentHandler.RegisterRoutes(mux)
+	internshipHandler.RegisterRoutes(mux)
+
+	srv := &http.Server{
+		Addr:              ":" + serverConfig.Port,
+		Handler:           middleware.Logging(mux),
+		ReadHeaderTimeout: 5 * time.Second,
+	}
+
+	log.Printf("polytech listening on :%s", serverConfig.Port)
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		log.Fatalf("server error: %v", err)
+	}
+}
