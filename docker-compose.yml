@@ -1,6 +1,8 @@
 services:
   polytech:
-    build: ./Polytech
+    build:
+      context: .
+      dockerfile: ./Polytech/Dockerfile
     ports:
       - "8084:8084"
     environment:
@@ -12,9 +14,11 @@ services:
       - DB_NAME=polytech
       - DB_SSLMODE=disable
       - ERASMUMU_URL=http://erasmumu:8085
+      - MI8_ADDRESS=mi8:50051
     depends_on:
       - polytech-db
       - erasmumu
+      - mi8
   polytech-db:
     image: postgres:16-alpine
     environment:
@@ -42,4 +46,36 @@ services:
     image: mongo:7
     ports:
       - "27018:27017"
+
+  mi8:
+    build: ./mi8
+    ports:
+      - "50051:50051"
+    environment:
+      - GRPC_PORT=50051
+      - REDIS_HOST=mi8-redis
+      - REDIS_PORT=6379
+    depends_on:
+      - mi8-redis
+
+  mi8-redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - mi8-redis-data:/data
+    command: redis-server --appendonly yes
+
+  colporteur:
+    build:
+      context: .
+      dockerfile: ./colporteur/Dockerfile
+    environment:
+      - MI8_ADDRESS=mi8:50051
+    depends_on:
+      - mi8
+    restart: on-failure
+
+volumes:
+  mi8-redis-data:
 

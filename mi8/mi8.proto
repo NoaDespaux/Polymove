@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package mi8;
+
+option go_package = "polymove/mi8/pb";
+
+message News {
+    string id = 1;
+    string name = 2;
+    string source = 3;
+    string date = 4;
+    repeated string tags = 5;
+    string city = 6;
+    string country = 7;
+}
+
+message GetLatestNewsRequest {
+    int32 limit = 1;
+}
+
+message GetLatestNewsResponse {
+    repeated News news = 1;
+}
+
+message GetLatestNewsInCityRequest {
+    string city = 1;
+    int32 limit = 2;
+}
+
+message GetLatestNewsInCityResponse {
+    repeated News news = 1;
+}
+
+message CreateNewsRequest {
+    News news = 1;
+}
+
+message CreateNewsResponse {
+    News news = 1;
+}
+
+message Scores {
+    int32 quality_of_life = 1;
+    int32 safety = 2;
+    int32 economy = 3;
+    int32 culture = 4;
+}
+
+message CityScore {
+    string city = 1;
+    string country = 2;
+    Scores scores = 3;
+    string last_updated = 4;
+}
+
+message GetCityScoreRequest {
+    string city = 1;
+}
+
+message GetCityScoreResponse {
+    CityScore city_score = 1;
+}
+
+message GetTopCitiesRequest {
+    int32 limit = 1;
+}
+
+message GetTopCitiesResponse {
+    repeated CityScore cities = 1;
+}
+
+service NewsService {
+    rpc GetLatestNews(GetLatestNewsRequest) returns (GetLatestNewsResponse);
+    rpc GetLatestNewsInCity(GetLatestNewsInCityRequest) returns (GetLatestNewsInCityResponse);
+    rpc CreateNews(CreateNewsRequest) returns (CreateNewsResponse);
+    rpc GetCityScore(GetCityScoreRequest) returns (GetCityScoreResponse);
+    rpc GetTopCities(GetTopCitiesRequest) returns (GetTopCitiesResponse);
+}

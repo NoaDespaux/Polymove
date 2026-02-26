@@ -20,12 +20,19 @@ func main() {
 	dbConfig := config.LoadDatabaseConfig()
 	serverConfig := config.LoadServerConfig()
 	erasmumuConfig := config.LoadErasmumuConfig()
+	mi8Config := config.LoadMI8Config()
 
 	database, err := db.ConnectDatabase(dbConfig)
 	if err != nil {
 		log.Fatalf("db error: %v", err)
 	}
 	defer database.Close()
+
+	mi8Client, err := client.NewMI8Client(mi8Config.Address)
+	if err != nil {
+		log.Fatalf("mi8 client error: %v", err)
+	}
+	defer mi8Client.Close()
 
 	studentRepo := repository.NewStudentRepository(database)
 	internshipRepo := repository.NewInternshipRepository(database)
@@ -37,12 +44,16 @@ func main() {
 
 	studentHandler := handler.NewStudentHandler(studentService)
 	internshipHandler := handler.NewInternshipHandler(internshipService)
+	newsHandler := handler.NewNewsHandler(mi8Client)
+	cityScoreHandler := handler.NewCityScoreHandler(mi8Client)
 	healthHandler := handler.NewHealthHandler()
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", healthHandler.HandleHealthz)
 	studentHandler.RegisterRoutes(mux)
 	internshipHandler.RegisterRoutes(mux)
+	newsHandler.RegisterRoutes(mux)
+	cityScoreHandler.RegisterRoutes(mux)
 
 	srv := &http.Server{
 		Addr:              ":" + serverConfig.Port,
