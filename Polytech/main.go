@@ -46,6 +46,8 @@ func main() {
 	internshipHandler := handler.NewInternshipHandler(internshipService)
 	newsHandler := handler.NewNewsHandler(mi8Client)
 	cityScoreHandler := handler.NewCityScoreHandler(mi8Client)
+	aggregatedOffersHandler := handler.NewAggregatedOffersHandler(erasmumuClient, mi8Client)
+	recommendedOffersHandler := handler.NewRecommendedOffersHandler(studentService, erasmumuClient, mi8Client)
 	healthHandler := handler.NewHealthHandler()
 
 	mux := http.NewServeMux()
@@ -54,6 +56,8 @@ func main() {
 	internshipHandler.RegisterRoutes(mux)
 	newsHandler.RegisterRoutes(mux)
 	cityScoreHandler.RegisterRoutes(mux)
+	aggregatedOffersHandler.RegisterRoutes(mux)
+	recommendedOffersHandler.RegisterRoutes(mux)
 
 	srv := &http.Server{
 		Addr:              ":" + serverConfig.Port,

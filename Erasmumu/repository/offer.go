@@ -74,12 +74,12 @@ func (r *OfferRepository) GetByID(ctx context.Context, id string) (*models.Offer
 }
 
 func (r *OfferRepository) GetByDomain(ctx context.Context, domain string) ([]*models.Offer, error) {
-	filter := bson.M{"domain": domain, "available": true}
+	filter := bson.M{"domain": bson.M{"$regex": domain, "$options": "i"}, "available": true}
 	return r.findMany(ctx, filter)
 }
 
 func (r *OfferRepository) GetByCity(ctx context.Context, city string) ([]*models.Offer, error) {
-	filter := bson.M{"city": city, "available": true}
+	filter := bson.M{"city": bson.M{"$regex": city, "$options": "i"}, "available": true}
 	return r.findMany(ctx, filter)
 }
 
