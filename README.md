@@ -1,10 +1,8 @@
 # Polymove (Microservices in Go)
 
 Polymove is a microservice-based platform that connects university students with international internship opportunities. This workspace contains multiple independent services, each with its own responsibility and database.
-
-## Services
-- **polytech**: student registry service backed by Postgres
-- **Erasmumu**: internship offer service
+## Lab 1 AND 2
+This branch contains the work from the first 2 labs.
 
 ## Local development
 
