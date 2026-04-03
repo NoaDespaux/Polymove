@@ -13,3 +13,5 @@ Polymove is a microservice-based platform that connects university students with
 cd /home/noa/Documents/DO4/microservices/Polymove
 docker compose up --build
 ```
+### Start the Frontend
+The frontend is available on http://localhost:3000
