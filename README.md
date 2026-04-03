@@ -13,5 +13,12 @@ Polymove is a microservice-based platform that connects university students with
 cd /home/noa/Documents/DO4/microservices/Polymove
 docker compose up --build
 ```
+
+### Seed demo data
+To seed the database with mock data, run:
+```bash
+./seed.sh
+```
+
 ### Start the Frontend
 The frontend is available on http://localhost:3000
