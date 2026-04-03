@@ -34,6 +34,32 @@ export interface Student {
   domain: string
 }
 
+export interface Notification {
+  id: number
+  studentId: number
+  type: string
+  offerId: string
+  message: string
+  read: boolean
+}
+
+export type SubscriberChannel = 'email' | 'discord'
+
+export interface SubscriberPreferences {
+  studentId: number
+  domain: string
+  channel: SubscriberChannel
+  contact: string
+  enabled: boolean
+}
+
+export interface SubscriberUpdate {
+  domain?: string
+  channel?: SubscriberChannel
+  contact?: string
+  enabled?: boolean
+}
+
 export type SortCategory = 'safety' | 'economy' | 'quality_of_life' | 'culture'
 
 export interface RecommendedOffersResponse {

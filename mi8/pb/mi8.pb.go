@@ -697,6 +697,162 @@ func (x *GetTopCitiesResponse) GetCities() []*CityScore {
 	return nil
 }
 
+type CityStats struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	City           string                 `protobuf:"bytes,1,opt,name=city,proto3" json:"city,omitempty"`
+	TotalOffers    int32                  `protobuf:"varint,2,opt,name=total_offers,json=totalOffers,proto3" json:"total_offers,omitempty"`
+	OffersByDomain map[string]int32       `protobuf:"bytes,3,rep,name=offers_by_domain,json=offersByDomain,proto3" json:"offers_by_domain,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	LastOfferDate  string                 `protobuf:"bytes,4,opt,name=last_offer_date,json=lastOfferDate,proto3" json:"last_offer_date,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CityStats) Reset() {
+	*x = CityStats{}
+	mi := &file_mi8_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CityStats) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CityStats) ProtoMessage() {}
+
+func (x *CityStats) ProtoReflect() protoreflect.Message {
+	mi := &file_mi8_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CityStats.ProtoReflect.Descriptor instead.
+func (*CityStats) Descriptor() ([]byte, []int) {
+	return file_mi8_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *CityStats) GetCity() string {
+	if x != nil {
+		return x.City
+	}
+	return ""
+}
+
+func (x *CityStats) GetTotalOffers() int32 {
+	if x != nil {
+		return x.TotalOffers
+	}
+	return 0
+}
+
+func (x *CityStats) GetOffersByDomain() map[string]int32 {
+	if x != nil {
+		return x.OffersByDomain
+	}
+	return nil
+}
+
+func (x *CityStats) GetLastOfferDate() string {
+	if x != nil {
+		return x.LastOfferDate
+	}
+	return ""
+}
+
+type GetCityStatsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	City          string                 `protobuf:"bytes,1,opt,name=city,proto3" json:"city,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCityStatsRequest) Reset() {
+	*x = GetCityStatsRequest{}
+	mi := &file_mi8_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCityStatsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCityStatsRequest) ProtoMessage() {}
+
+func (x *GetCityStatsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_mi8_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCityStatsRequest.ProtoReflect.Descriptor instead.
+func (*GetCityStatsRequest) Descriptor() ([]byte, []int) {
+	return file_mi8_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *GetCityStatsRequest) GetCity() string {
+	if x != nil {
+		return x.City
+	}
+	return ""
+}
+
+type GetCityStatsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CityStats     *CityStats             `protobuf:"bytes,1,opt,name=city_stats,json=cityStats,proto3" json:"city_stats,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCityStatsResponse) Reset() {
+	*x = GetCityStatsResponse{}
+	mi := &file_mi8_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCityStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCityStatsResponse) ProtoMessage() {}
+
+func (x *GetCityStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_mi8_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCityStatsResponse.ProtoReflect.Descriptor instead.
+func (*GetCityStatsResponse) Descriptor() ([]byte, []int) {
+	return file_mi8_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *GetCityStatsResponse) GetCityStats() *CityStats {
+	if x != nil {
+		return x.CityStats
+	}
+	return nil
+}
+
 var File_mi8_proto protoreflect.FileDescriptor
 
 const file_mi8_proto_rawDesc = "" +
@@ -741,14 +897,28 @@ const file_mi8_proto_rawDesc = "" +
 	"\x13GetTopCitiesRequest\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x05R\x05limit\">\n" +
 	"\x14GetTopCitiesResponse\x12&\n" +
-	"\x06cities\x18\x01 \x03(\v2\x0e.mi8.CityScoreR\x06cities2\xf8\x02\n" +
+	"\x06cities\x18\x01 \x03(\v2\x0e.mi8.CityScoreR\x06cities\"\xfb\x01\n" +
+	"\tCityStats\x12\x12\n" +
+	"\x04city\x18\x01 \x01(\tR\x04city\x12!\n" +
+	"\ftotal_offers\x18\x02 \x01(\x05R\vtotalOffers\x12L\n" +
+	"\x10offers_by_domain\x18\x03 \x03(\v2\".mi8.CityStats.OffersByDomainEntryR\x0eoffersByDomain\x12&\n" +
+	"\x0flast_offer_date\x18\x04 \x01(\tR\rlastOfferDate\x1aA\n" +
+	"\x13OffersByDomainEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\")\n" +
+	"\x13GetCityStatsRequest\x12\x12\n" +
+	"\x04city\x18\x01 \x01(\tR\x04city\"E\n" +
+	"\x14GetCityStatsResponse\x12-\n" +
+	"\n" +
+	"city_stats\x18\x01 \x01(\v2\x0e.mi8.CityStatsR\tcityStats2\xbd\x03\n" +
 	"\vNewsService\x12F\n" +
 	"\rGetLatestNews\x12\x19.mi8.GetLatestNewsRequest\x1a\x1a.mi8.GetLatestNewsResponse\x12X\n" +
 	"\x13GetLatestNewsInCity\x12\x1f.mi8.GetLatestNewsInCityRequest\x1a .mi8.GetLatestNewsInCityResponse\x12=\n" +
 	"\n" +
 	"CreateNews\x12\x16.mi8.CreateNewsRequest\x1a\x17.mi8.CreateNewsResponse\x12C\n" +
 	"\fGetCityScore\x12\x18.mi8.GetCityScoreRequest\x1a\x19.mi8.GetCityScoreResponse\x12C\n" +
-	"\fGetTopCities\x12\x18.mi8.GetTopCitiesRequest\x1a\x19.mi8.GetTopCitiesResponseB\x11Z\x0fpolymove/mi8/pbb\x06proto3"
+	"\fGetTopCities\x12\x18.mi8.GetTopCitiesRequest\x1a\x19.mi8.GetTopCitiesResponse\x12C\n" +
+	"\fGetCityStats\x12\x18.mi8.GetCityStatsRequest\x1a\x19.mi8.GetCityStatsResponseB\x11Z\x0fpolymove/mi8/pbb\x06proto3"
 
 var (
 	file_mi8_proto_rawDescOnce sync.Once
@@ -762,7 +932,7 @@ func file_mi8_proto_rawDescGZIP() []byte {
 	return file_mi8_proto_rawDescData
 }
 
-var file_mi8_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_mi8_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_mi8_proto_goTypes = []any{
 	(*News)(nil),                        // 0: mi8.News
 	(*GetLatestNewsRequest)(nil),        // 1: mi8.GetLatestNewsRequest
@@ -777,6 +947,10 @@ var file_mi8_proto_goTypes = []any{
 	(*GetCityScoreResponse)(nil),        // 10: mi8.GetCityScoreResponse
 	(*GetTopCitiesRequest)(nil),         // 11: mi8.GetTopCitiesRequest
 	(*GetTopCitiesResponse)(nil),        // 12: mi8.GetTopCitiesResponse
+	(*CityStats)(nil),                   // 13: mi8.CityStats
+	(*GetCityStatsRequest)(nil),         // 14: mi8.GetCityStatsRequest
+	(*GetCityStatsResponse)(nil),        // 15: mi8.GetCityStatsResponse
+	nil,                                 // 16: mi8.CityStats.OffersByDomainEntry
 }
 var file_mi8_proto_depIdxs = []int32{
 	0,  // 0: mi8.GetLatestNewsResponse.news:type_name -> mi8.News
@@ -786,21 +960,25 @@ var file_mi8_proto_depIdxs = []int32{
 	7,  // 4: mi8.CityScore.scores:type_name -> mi8.Scores
 	8,  // 5: mi8.GetCityScoreResponse.city_score:type_name -> mi8.CityScore
 	8,  // 6: mi8.GetTopCitiesResponse.cities:type_name -> mi8.CityScore
-	1,  // 7: mi8.NewsService.GetLatestNews:input_type -> mi8.GetLatestNewsRequest
-	3,  // 8: mi8.NewsService.GetLatestNewsInCity:input_type -> mi8.GetLatestNewsInCityRequest
-	5,  // 9: mi8.NewsService.CreateNews:input_type -> mi8.CreateNewsRequest
-	9,  // 10: mi8.NewsService.GetCityScore:input_type -> mi8.GetCityScoreRequest
-	11, // 11: mi8.NewsService.GetTopCities:input_type -> mi8.GetTopCitiesRequest
-	2,  // 12: mi8.NewsService.GetLatestNews:output_type -> mi8.GetLatestNewsResponse
-	4,  // 13: mi8.NewsService.GetLatestNewsInCity:output_type -> mi8.GetLatestNewsInCityResponse
-	6,  // 14: mi8.NewsService.CreateNews:output_type -> mi8.CreateNewsResponse
-	10, // 15: mi8.NewsService.GetCityScore:output_type -> mi8.GetCityScoreResponse
-	12, // 16: mi8.NewsService.GetTopCities:output_type -> mi8.GetTopCitiesResponse
-	12, // [12:17] is the sub-list for method output_type
-	7,  // [7:12] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	16, // 7: mi8.CityStats.offers_by_domain:type_name -> mi8.CityStats.OffersByDomainEntry
+	13, // 8: mi8.GetCityStatsResponse.city_stats:type_name -> mi8.CityStats
+	1,  // 9: mi8.NewsService.GetLatestNews:input_type -> mi8.GetLatestNewsRequest
+	3,  // 10: mi8.NewsService.GetLatestNewsInCity:input_type -> mi8.GetLatestNewsInCityRequest
+	5,  // 11: mi8.NewsService.CreateNews:input_type -> mi8.CreateNewsRequest
+	9,  // 12: mi8.NewsService.GetCityScore:input_type -> mi8.GetCityScoreRequest
+	11, // 13: mi8.NewsService.GetTopCities:input_type -> mi8.GetTopCitiesRequest
+	14, // 14: mi8.NewsService.GetCityStats:input_type -> mi8.GetCityStatsRequest
+	2,  // 15: mi8.NewsService.GetLatestNews:output_type -> mi8.GetLatestNewsResponse
+	4,  // 16: mi8.NewsService.GetLatestNewsInCity:output_type -> mi8.GetLatestNewsInCityResponse
+	6,  // 17: mi8.NewsService.CreateNews:output_type -> mi8.CreateNewsResponse
+	10, // 18: mi8.NewsService.GetCityScore:output_type -> mi8.GetCityScoreResponse
+	12, // 19: mi8.NewsService.GetTopCities:output_type -> mi8.GetTopCitiesResponse
+	15, // 20: mi8.NewsService.GetCityStats:output_type -> mi8.GetCityStatsResponse
+	15, // [15:21] is the sub-list for method output_type
+	9,  // [9:15] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_mi8_proto_init() }
@@ -814,7 +992,7 @@ func file_mi8_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_mi8_proto_rawDesc), len(file_mi8_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   13,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

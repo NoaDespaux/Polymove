@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { OffersExplorer } from './pages/OffersExplorer'
 import { StudentDashboard } from './pages/StudentDashboard'
+import { NotificationSettings } from './pages/NotificationSettings'
 import type { Student } from './types/api'
 import './index.css'
 
-type Page = 'offers' | 'dashboard'
+type Page = 'offers' | 'dashboard' | 'settings'
 
 function App() {
   const [page, setPage] = useState<Page>('offers')
@@ -22,6 +23,9 @@ function App() {
         <NavTab active={page === 'dashboard'} onClick={() => setPage('dashboard')}>
           👤 My Dashboard
         </NavTab>
+        <NavTab active={page === 'settings'} onClick={() => setPage('settings')}>
+          ⚙️ Preferences
+        </NavTab>
 
         {student && (
           <div className="ml-auto flex items-center gap-2 text-sm">
@@ -35,6 +39,12 @@ function App() {
         {page === 'offers' && <OffersExplorer studentId={student?.id} />}
         {page === 'dashboard' && (
           <StudentDashboard
+            initialStudent={student}
+            onStudentChange={setStudent}
+          />
+        )}
+        {page === 'settings' && (
+          <NotificationSettings
             initialStudent={student}
             onStudentChange={setStudent}
           />

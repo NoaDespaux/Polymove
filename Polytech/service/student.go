@@ -1,25 +1,49 @@
 package service
 
 import (
+	"fmt"
 	"strings"
+	"time"
 
 	"polymove/polytech/models"
 	"polymove/polytech/repository"
 )
 
 type StudentService struct {
-	repo *repository.StudentRepository
+	repo      *repository.StudentRepository
+	publisher StudentRegisteredPublisher
 }
 
-func NewStudentService(repo *repository.StudentRepository) *StudentService {
-	return &StudentService{repo: repo}
+type StudentRegisteredPublisher interface {
+	PublishStudentRegistered(event models.StudentRegisteredEvent) error
+}
+
+func NewStudentService(repo *repository.StudentRepository, publisher StudentRegisteredPublisher) *StudentService {
+	return &StudentService{repo: repo, publisher: publisher}
 }
 
 func (s *StudentService) CreateStudent(student *models.Student) error {
 	if err := validateStudentFields(student); err != nil {
 		return err
 	}
-	return s.repo.Create(student)
+
+	if err := s.repo.Create(student); err != nil {
+		return err
+	}
+
+	if s.publisher != nil {
+		event := models.StudentRegisteredEvent{
+			StudentID: student.ID,
+			Name:      strings.TrimSpace(student.Firstname + " " + student.Name),
+			Domain:    student.Domain,
+			CreatedAt: time.Now().UTC().Format(time.RFC3339),
+		}
+		if err := s.publisher.PublishStudentRegistered(event); err != nil {
+			return fmt.Errorf("student created but event publish failed: %w", err)
+		}
+	}
+
+	return nil
 }
 
 func (s *StudentService) GetStudentByID(id int64) (*models.Student, error) {

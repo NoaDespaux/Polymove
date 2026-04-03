@@ -49,3 +49,24 @@ export async function applyForInternship(
 
   return res.json() as Promise<InternshipApplicationResponse>
 }
+
+export async function updateStudent(
+  studentId: number,
+  payload: Partial<Pick<Student, 'firstname' | 'name' | 'domain'>>,
+): Promise<Student> {
+  const res = await fetch(`/api/student/${studentId}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  })
+
+  if (res.status === 404) throw new Error('Student not found')
+  if (!res.ok) {
+    const text = await res.text().catch(() => res.statusText)
+    throw new Error(`${res.status}: ${text}`)
+  }
+
+  return res.json() as Promise<Student>
+}

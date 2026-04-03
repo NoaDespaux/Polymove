@@ -69,7 +69,7 @@ func (h *OfferHandler) createOffer(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusBadRequest, err.Error())
 			return
 		}
-		writeError(w, http.StatusInternalServerError, "db insert failed")
+		writeError(w, http.StatusInternalServerError, "offer creation failed")
 		return
 	}
 

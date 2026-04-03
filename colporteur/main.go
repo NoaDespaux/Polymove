@@ -1,18 +1,13 @@
 package main
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
 	"os"
-	"time"
 
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
-
-	pb "polymove/mi8/pb"
+	amqp "github.com/rabbitmq/amqp091-go"
 )
 
 type newsInput struct {
@@ -26,11 +21,18 @@ type newsInput struct {
 }
 
 func main() {
-	addr := envOr("MI8_ADDRESS", "localhost:50051")
+	brokerURL := envOr("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
+	exchange := envOr("NEWS_EXCHANGE", "polymove.events")
+	routingKey := envOr("NEWS_ROUTING_KEY", "news.created")
 
 	data, err := io.ReadAll(os.Stdin)
 	if err != nil {
 		log.Fatalf("Failed to read stdin: %v", err)
+	}
+
+	if len(data) == 0 {
+		log.Print("No stdin payload provided. Exiting without publishing.")
+		return
 	}
 
 	var items []newsInput
@@ -42,34 +44,55 @@ func main() {
 		log.Fatal("No news items provided — pipe a JSON array to stdin")
 	}
 
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := amqp.Dial(brokerURL)
 	if err != nil {
-		log.Fatalf("Failed to connect to MI8 at %s: %v", addr, err)
+		log.Fatalf("Failed to connect to RabbitMQ at %s: %v", brokerURL, err)
 	}
 	defer conn.Close()
 
-	client := pb.NewNewsServiceClient(conn)
-	log.Printf("Colporteur connected to MI8 at %s — sending %d news items", addr, len(items))
+	ch, err := conn.Channel()
+	if err != nil {
+		log.Fatalf("Failed to open RabbitMQ channel: %v", err)
+	}
+	defer ch.Close()
+
+	if err := ch.ExchangeDeclare(
+		exchange,
+		"topic",
+		true,
+		false,
+		false,
+		false,
+		nil,
+	); err != nil {
+		log.Fatalf("Failed to declare exchange %s: %v", exchange, err)
+	}
+
+	log.Printf("Colporteur connected to RabbitMQ at %s and publishing %d events", brokerURL, len(items))
 
 	for _, item := range items {
-		news := &pb.News{
-			Id:      item.Id,
-			Name:    item.Name,
-			Source:  item.Source,
-			Date:    item.Date,
-			Tags:    item.Tags,
-			City:    item.City,
-			Country: item.Country,
-		}
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		resp, err := client.CreateNews(ctx, &pb.CreateNewsRequest{News: news})
-		cancel()
-
+		payload, err := json.Marshal(item)
 		if err != nil {
-			log.Printf("  ✗ Failed to send '%s': %v", item.Name, err)
+			log.Printf("  x Failed to encode event '%s': %v", item.Name, err)
 			continue
 		}
-		log.Printf("  ✓ Sent: [%s] %s (%s, %s)", resp.News.Id, resp.News.Name, resp.News.City, resp.News.Country)
+
+		err = ch.Publish(
+			exchange,
+			routingKey,
+			false,
+			false,
+			amqp.Publishing{
+				ContentType:  "application/json",
+				Body:         payload,
+				DeliveryMode: amqp.Persistent,
+			},
+		)
+		if err != nil {
+			log.Printf("  x Failed to publish '%s': %v", item.Name, err)
+			continue
+		}
+		log.Printf("  + Published: [%s] %s (%s, %s)", item.Id, item.Name, item.City, item.Country)
 	}
 
 	fmt.Println("Colporteur done.")

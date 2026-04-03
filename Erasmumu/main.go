@@ -8,6 +8,7 @@ import (
 	"polymove/erasmumu/config"
 	"polymove/erasmumu/db"
 	"polymove/erasmumu/handler"
+	"polymove/erasmumu/messaging"
 	"polymove/erasmumu/middleware"
 	"polymove/erasmumu/repository"
 	"polymove/erasmumu/service"
@@ -16,6 +17,7 @@ import (
 func main() {
 	mongoConfig := config.LoadMongoConfig()
 	serverConfig := config.LoadServerConfig()
+	rabbitConfig := config.LoadRabbitMQConfig()
 
 	client, collection, err := db.ConnectMongo(mongoConfig)
 	if err != nil {
@@ -26,7 +28,8 @@ func main() {
 	}()
 
 	offerRepo := repository.NewOfferRepository(collection)
-	offerService := service.NewOfferService(offerRepo)
+	offerPublisher := messaging.NewOfferCreatedPublisher(rabbitConfig)
+	offerService := service.NewOfferService(offerRepo, offerPublisher)
 	offerHandler := handler.NewOfferHandler(offerService)
 	healthHandler := handler.NewHealthHandler()
 

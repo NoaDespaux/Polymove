@@ -11,6 +11,7 @@ import (
 	"polymove/polytech/config"
 	"polymove/polytech/db"
 	"polymove/polytech/handler"
+	"polymove/polytech/messaging"
 	"polymove/polytech/middleware"
 	"polymove/polytech/repository"
 	"polymove/polytech/service"
@@ -21,6 +22,7 @@ func main() {
 	serverConfig := config.LoadServerConfig()
 	erasmumuConfig := config.LoadErasmumuConfig()
 	mi8Config := config.LoadMI8Config()
+	rabbitConfig := config.LoadRabbitMQConfig()
 
 	database, err := db.ConnectDatabase(dbConfig)
 	if err != nil {
@@ -36,23 +38,30 @@ func main() {
 
 	studentRepo := repository.NewStudentRepository(database)
 	internshipRepo := repository.NewInternshipRepository(database)
+	notificationRepo := repository.NewNotificationRepository(database)
 
 	erasmumuClient := client.NewErasmumuClient(erasmumuConfig.BaseURL)
+	studentPublisher := messaging.NewStudentRegisteredPublisher(rabbitConfig)
 
-	studentService := service.NewStudentService(studentRepo)
+	studentService := service.NewStudentService(studentRepo, studentPublisher)
 	internshipService := service.NewInternshipService(internshipRepo, studentRepo, erasmumuClient)
+	notificationService := service.NewNotificationService(notificationRepo, studentRepo)
 
 	studentHandler := handler.NewStudentHandler(studentService)
+	notificationHandler := handler.NewNotificationHandler(notificationService)
 	internshipHandler := handler.NewInternshipHandler(internshipService)
 	newsHandler := handler.NewNewsHandler(mi8Client)
 	cityScoreHandler := handler.NewCityScoreHandler(mi8Client)
 	aggregatedOffersHandler := handler.NewAggregatedOffersHandler(erasmumuClient, mi8Client)
-	recommendedOffersHandler := handler.NewRecommendedOffersHandler(studentService, erasmumuClient, mi8Client)
+	recommendedOffersHandler := handler.NewRecommendedOffersHandler(studentService, notificationService, erasmumuClient, mi8Client)
 	healthHandler := handler.NewHealthHandler()
+
+	go messaging.ConsumeOfferCreated(rabbitConfig, notificationService)
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", healthHandler.HandleHealthz)
 	studentHandler.RegisterRoutes(mux)
+	notificationHandler.RegisterRoutes(mux)
 	internshipHandler.RegisterRoutes(mux)
 	newsHandler.RegisterRoutes(mux)
 	cityScoreHandler.RegisterRoutes(mux)

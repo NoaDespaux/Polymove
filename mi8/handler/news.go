@@ -114,6 +114,28 @@ func (h *NewsHandler) GetTopCities(ctx context.Context, req *pb.GetTopCitiesRequ
 	return &pb.GetTopCitiesResponse{Cities: result}, nil
 }
 
+func (h *NewsHandler) GetCityStats(ctx context.Context, req *pb.GetCityStatsRequest) (*pb.GetCityStatsResponse, error) {
+	log.Printf("GetCityStats called for city: %s", req.City)
+
+	stats, err := h.service.GetCityStats(req.City)
+	if err != nil {
+		log.Printf("Error getting city stats for %s: %v", req.City, err)
+		return nil, status.Errorf(codes.NotFound, "city stats not found: %v", err)
+	}
+
+	offersByDomain := make(map[string]int32, len(stats.OffersByDomain))
+	for domain, count := range stats.OffersByDomain {
+		offersByDomain[domain] = int32(count)
+	}
+
+	return &pb.GetCityStatsResponse{CityStats: &pb.CityStats{
+		City:           stats.City,
+		TotalOffers:    int32(stats.TotalOffers),
+		OffersByDomain: offersByDomain,
+		LastOfferDate:  stats.LastOfferDate,
+	}}, nil
+}
+
 func convertToProtoCityScore(cs *models.CityScore) *pb.CityScore {
 	return &pb.CityScore{
 		City:    cs.City,
@@ -127,4 +149,3 @@ func convertToProtoCityScore(cs *models.CityScore) *pb.CityScore {
 		LastUpdated: cs.LastUpdated,
 	}
 }
-

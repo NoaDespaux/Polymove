@@ -66,7 +66,7 @@ func (h *StudentHandler) createStudent(w http.ResponseWriter, r *http.Request) {
 		if isValidationError(err) {
 			writeError(w, http.StatusBadRequest, err.Error())
 		} else {
-			writeError(w, http.StatusInternalServerError, "db insert failed")
+			writeError(w, http.StatusInternalServerError, "student creation failed")
 		}
 		return
 	}

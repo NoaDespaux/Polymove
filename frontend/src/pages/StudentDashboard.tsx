@@ -4,6 +4,7 @@ import { StudentLogin } from '../components/StudentLogin'
 import { StudentProfile } from '../components/StudentProfile'
 import { SortBar } from '../components/SortBar'
 import { OfferCard } from '../components/OfferCard'
+import { NotificationCenter } from '../components/NotificationCenter'
 import type { Student, Offer, SortCategory } from '../types/api'
 
 interface StudentDashboardProps {
@@ -98,6 +99,9 @@ export function StudentDashboard({ initialStudent, onStudentChange }: StudentDas
 
       {/* Profile card */}
       <StudentProfile student={student} onLogout={handleLogout} />
+
+      {/* Notification panel */}
+      <NotificationCenter studentId={student.id} />
 
       {/* Sort bar */}
       <SortBar value={sortBy} onChange={setSortBy} />

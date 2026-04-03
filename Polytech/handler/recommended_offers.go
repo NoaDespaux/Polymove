@@ -18,20 +18,23 @@ import (
 // It combines student profile data (local DB), matching offers (Erasmumu),
 // and city intelligence (MI8) into a single personalised response.
 type RecommendedOffersHandler struct {
-	students *service.StudentService
-	erasmumu *client.ErasmumuClient
-	mi8      *client.MI8Client
+	students      *service.StudentService
+	notifications *service.NotificationService
+	erasmumu      *client.ErasmumuClient
+	mi8           *client.MI8Client
 }
 
 func NewRecommendedOffersHandler(
 	students *service.StudentService,
+	notifications *service.NotificationService,
 	erasmumu *client.ErasmumuClient,
 	mi8 *client.MI8Client,
 ) *RecommendedOffersHandler {
 	return &RecommendedOffersHandler{
-		students: students,
-		erasmumu: erasmumu,
-		mi8:      mi8,
+		students:      students,
+		notifications: notifications,
+		erasmumu:      erasmumu,
+		mi8:           mi8,
 	}
 }
 
@@ -42,17 +45,14 @@ func (h *RecommendedOffersHandler) RegisterRoutes(mux *http.ServeMux) {
 }
 
 func (h *RecommendedOffersHandler) handleStudentRoutes(w http.ResponseWriter, r *http.Request) {
-	// Expected path: /students/<id>/recommended-offers
+	// Expected paths:
+	//   - /students/<id>/recommended-offers
+	//   - /students/<id>/notifications
 	trimmed := strings.TrimPrefix(r.URL.Path, "/students/")
 	parts := strings.SplitN(trimmed, "/", 2)
 
-	if len(parts) != 2 || parts[1] != "recommended-offers" {
+	if len(parts) != 2 {
 		writeError(w, http.StatusNotFound, "not found")
-		return
-	}
-
-	if r.Method != http.MethodGet {
-		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
 
@@ -62,7 +62,39 @@ func (h *RecommendedOffersHandler) handleStudentRoutes(w http.ResponseWriter, r 
 		return
 	}
 
-	h.recommendedOffers(w, r, studentID)
+	switch parts[1] {
+	case "recommended-offers":
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		h.recommendedOffers(w, r, studentID)
+	case "notifications":
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		h.studentNotifications(w, studentID)
+	default:
+		writeError(w, http.StatusNotFound, "not found")
+	}
+}
+
+func (h *RecommendedOffersHandler) studentNotifications(w http.ResponseWriter, studentID int64) {
+	notifications, err := h.notifications.GetStudentNotifications(studentID)
+	if err != nil {
+		switch {
+		case errors.Is(err, repository.ErrNotFound):
+			writeError(w, http.StatusNotFound, "student not found")
+		case errors.Is(err, service.ErrStudentIDInvalid):
+			writeError(w, http.StatusBadRequest, err.Error())
+		default:
+			writeError(w, http.StatusInternalServerError, "db query failed")
+		}
+		return
+	}
+
+	writeJSON(w, http.StatusOK, notifications)
 }
 
 func (h *RecommendedOffersHandler) recommendedOffers(w http.ResponseWriter, r *http.Request, studentID int64) {

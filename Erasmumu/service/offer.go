@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -10,11 +11,16 @@ import (
 )
 
 type OfferService struct {
-	repo *repository.OfferRepository
+	repo      *repository.OfferRepository
+	publisher OfferCreatedPublisher
 }
 
-func NewOfferService(repo *repository.OfferRepository) *OfferService {
-	return &OfferService{repo: repo}
+type OfferCreatedPublisher interface {
+	PublishOfferCreated(event models.OfferCreatedEvent) error
+}
+
+func NewOfferService(repo *repository.OfferRepository, publisher OfferCreatedPublisher) *OfferService {
+	return &OfferService{repo: repo, publisher: publisher}
 }
 
 func (s *OfferService) CreateOffer(ctx context.Context, offer *models.Offer) error {
@@ -24,7 +30,24 @@ func (s *OfferService) CreateOffer(ctx context.Context, offer *models.Offer) err
 	if !offer.Available {
 		offer.Available = true
 	}
-	return s.repo.Create(ctx, offer)
+	if err := s.repo.Create(ctx, offer); err != nil {
+		return err
+	}
+
+	if s.publisher != nil {
+		event := models.OfferCreatedEvent{
+			OfferID:   offer.ID,
+			Title:     offer.Title,
+			City:      offer.City,
+			Domain:    offer.Domain,
+			CreatedAt: time.Now().UTC().Format(time.RFC3339),
+		}
+		if err := s.publisher.PublishOfferCreated(event); err != nil {
+			return fmt.Errorf("offer created but event publish failed: %w", err)
+		}
+	}
+
+	return nil
 }
 
 func (s *OfferService) GetOfferByID(ctx context.Context, id string) (*models.Offer, error) {

@@ -12,6 +12,7 @@ import (
 	"polymove/mi8/config"
 	"polymove/mi8/db"
 	"polymove/mi8/handler"
+	"polymove/mi8/messaging"
 	pb "polymove/mi8/pb"
 	"polymove/mi8/repository"
 	"polymove/mi8/service"
@@ -20,6 +21,7 @@ import (
 func main() {
 	grpcConfig := config.LoadGRPCConfig()
 	redisConfig := config.LoadRedisConfig()
+	rabbitConfig := config.LoadRabbitMQConfig()
 
 	redisClient, err := db.ConnectRedis(redisConfig)
 	if err != nil {
@@ -30,8 +32,12 @@ func main() {
 
 	newsRepo := repository.NewRedisNewsRepository(redisClient)
 	cityScoreRepo := repository.NewRedisCityScoreRepository(redisClient)
-	newsService := service.NewNewsService(newsRepo, cityScoreRepo)
+	cityStatsRepo := repository.NewRedisCityStatsRepository(redisClient)
+	newsService := service.NewNewsService(newsRepo, cityScoreRepo, cityStatsRepo)
 	newsHandler := handler.NewNewsHandler(newsService)
+
+	go messaging.ConsumeNewsCreated(rabbitConfig, newsService)
+	go messaging.ConsumeOfferCreated(rabbitConfig, newsService)
 
 	grpcServer := grpc.NewServer()
 

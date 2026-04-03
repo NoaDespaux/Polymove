@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS subscribers (
+    student_id BIGINT PRIMARY KEY,
+    domain TEXT NOT NULL,
+    channel TEXT NOT NULL DEFAULT 'email',
+    contact TEXT NOT NULL DEFAULT '',
+    enabled BOOLEAN NOT NULL DEFAULT FALSE,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

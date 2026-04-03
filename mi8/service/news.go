@@ -10,10 +10,11 @@ import (
 type NewsService struct {
 	repo          repository.NewsRepository
 	cityScoreRepo repository.CityScoreRepository
+	cityStatsRepo repository.CityStatsRepository
 }
 
-func NewNewsService(repo repository.NewsRepository, cityScoreRepo repository.CityScoreRepository) *NewsService {
-	return &NewsService{repo: repo, cityScoreRepo: cityScoreRepo}
+func NewNewsService(repo repository.NewsRepository, cityScoreRepo repository.CityScoreRepository, cityStatsRepo repository.CityStatsRepository) *NewsService {
+	return &NewsService{repo: repo, cityScoreRepo: cityScoreRepo, cityStatsRepo: cityStatsRepo}
 }
 
 func (s *NewsService) GetLatestNews(limit int) ([]models.News, error) {
@@ -59,6 +60,29 @@ func (s *NewsService) GetTopCities(limit int) ([]models.CityScore, error) {
 		return nil, ErrInvalidLimit
 	}
 	return s.cityScoreRepo.GetTopCities(limit)
+}
+
+func (s *NewsService) ApplyOfferCreated(event *models.OfferCreatedEvent) error {
+	if event == nil {
+		return ErrOfferEventRequired
+	}
+	if event.City == "" {
+		return ErrCityRequired
+	}
+	if event.Domain == "" {
+		return ErrDomainRequired
+	}
+	if event.OfferID == "" {
+		return ErrIDRequired
+	}
+	return s.cityStatsRepo.ApplyOfferCreated(event)
+}
+
+func (s *NewsService) GetCityStats(city string) (*models.CityStats, error) {
+	if city == "" {
+		return nil, ErrCityRequired
+	}
+	return s.cityStatsRepo.GetCityStats(city)
 }
 
 func validateNews(news *models.News) error {

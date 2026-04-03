@@ -24,6 +24,7 @@ const (
 	NewsService_CreateNews_FullMethodName          = "/mi8.NewsService/CreateNews"
 	NewsService_GetCityScore_FullMethodName        = "/mi8.NewsService/GetCityScore"
 	NewsService_GetTopCities_FullMethodName        = "/mi8.NewsService/GetTopCities"
+	NewsService_GetCityStats_FullMethodName        = "/mi8.NewsService/GetCityStats"
 )
 
 // NewsServiceClient is the client API for NewsService service.
@@ -35,6 +36,7 @@ type NewsServiceClient interface {
 	CreateNews(ctx context.Context, in *CreateNewsRequest, opts ...grpc.CallOption) (*CreateNewsResponse, error)
 	GetCityScore(ctx context.Context, in *GetCityScoreRequest, opts ...grpc.CallOption) (*GetCityScoreResponse, error)
 	GetTopCities(ctx context.Context, in *GetTopCitiesRequest, opts ...grpc.CallOption) (*GetTopCitiesResponse, error)
+	GetCityStats(ctx context.Context, in *GetCityStatsRequest, opts ...grpc.CallOption) (*GetCityStatsResponse, error)
 }
 
 type newsServiceClient struct {
@@ -95,6 +97,16 @@ func (c *newsServiceClient) GetTopCities(ctx context.Context, in *GetTopCitiesRe
 	return out, nil
 }
 
+func (c *newsServiceClient) GetCityStats(ctx context.Context, in *GetCityStatsRequest, opts ...grpc.CallOption) (*GetCityStatsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCityStatsResponse)
+	err := c.cc.Invoke(ctx, NewsService_GetCityStats_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // NewsServiceServer is the server API for NewsService service.
 // All implementations must embed UnimplementedNewsServiceServer
 // for forward compatibility.
@@ -104,6 +116,7 @@ type NewsServiceServer interface {
 	CreateNews(context.Context, *CreateNewsRequest) (*CreateNewsResponse, error)
 	GetCityScore(context.Context, *GetCityScoreRequest) (*GetCityScoreResponse, error)
 	GetTopCities(context.Context, *GetTopCitiesRequest) (*GetTopCitiesResponse, error)
+	GetCityStats(context.Context, *GetCityStatsRequest) (*GetCityStatsResponse, error)
 	mustEmbedUnimplementedNewsServiceServer()
 }
 
@@ -128,6 +141,9 @@ func (UnimplementedNewsServiceServer) GetCityScore(context.Context, *GetCityScor
 }
 func (UnimplementedNewsServiceServer) GetTopCities(context.Context, *GetTopCitiesRequest) (*GetTopCitiesResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetTopCities not implemented")
+}
+func (UnimplementedNewsServiceServer) GetCityStats(context.Context, *GetCityStatsRequest) (*GetCityStatsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetCityStats not implemented")
 }
 func (UnimplementedNewsServiceServer) mustEmbedUnimplementedNewsServiceServer() {}
 func (UnimplementedNewsServiceServer) testEmbeddedByValue()                     {}
@@ -240,6 +256,24 @@ func _NewsService_GetTopCities_Handler(srv interface{}, ctx context.Context, dec
 	return interceptor(ctx, in, info, handler)
 }
 
+func _NewsService_GetCityStats_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCityStatsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(NewsServiceServer).GetCityStats(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: NewsService_GetCityStats_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(NewsServiceServer).GetCityStats(ctx, req.(*GetCityStatsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // NewsService_ServiceDesc is the grpc.ServiceDesc for NewsService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -266,6 +300,10 @@ var NewsService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetTopCities",
 			Handler:    _NewsService_GetTopCities_Handler,
+		},
+		{
+			MethodName: "GetCityStats",
+			Handler:    _NewsService_GetCityStats_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

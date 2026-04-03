@@ -3,6 +3,7 @@ module polymove/mi8
 go 1.23
 
 require (
+	github.com/rabbitmq/amqp091-go v1.10.0
 	github.com/redis/go-redis/v9 v9.7.0
 	google.golang.org/grpc v1.68.0
 	google.golang.org/protobuf v1.36.0

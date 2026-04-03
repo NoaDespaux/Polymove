@@ -12,9 +12,9 @@ import (
 )
 
 const (
-	keyCityScore    = "city_score:%s"
-	keyCityRanking  = "city_scores:ranking"
-	baseScore       = 1000
+	keyCityScore   = "city_score:%s"
+	keyCityRanking = "city_scores:ranking"
+	baseScore      = 1000
 )
 
 // tagImpact holds the score changes for a given tag.

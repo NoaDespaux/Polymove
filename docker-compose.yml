@@ -22,10 +22,16 @@ services:
       - DB_SSLMODE=disable
       - ERASMUMU_URL=http://erasmumu:8085
       - MI8_ADDRESS=mi8:50051
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENTS_EXCHANGE=polymove.events
+      - STUDENT_ROUTING_KEY=student.registered
+      - OFFER_ROUTING_KEY=offer.created
+      - OFFER_QUEUE=polytech.offer.created
     depends_on:
       - polytech-db
       - erasmumu
       - mi8
+      - rabbitmq
   polytech-db:
     image: postgres:16-alpine
     environment:
@@ -47,8 +53,12 @@ services:
       - MONGO_URI=mongodb://erasmumu-db:27017
       - MONGO_DB=erasmumu
       - MONGO_COLLECTION=offers
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENTS_EXCHANGE=polymove.events
+      - OFFER_ROUTING_KEY=offer.created
     depends_on:
       - erasmumu-db
+      - rabbitmq
   erasmumu-db:
     image: mongo:7
     ports:
@@ -62,8 +72,15 @@ services:
       - GRPC_PORT=50051
       - REDIS_HOST=mi8-redis
       - REDIS_PORT=6379
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENTS_EXCHANGE=polymove.events
+      - NEWS_ROUTING_KEY=news.created
+      - NEWS_QUEUE=mi8.news.created
+      - OFFER_ROUTING_KEY=offer.created
+      - OFFER_QUEUE=mi8.offer.created
     depends_on:
       - mi8-redis
+      - rabbitmq
 
   mi8-redis:
     image: redis:7-alpine
@@ -78,10 +95,53 @@ services:
       context: .
       dockerfile: ./colporteur/Dockerfile
     environment:
-      - MI8_ADDRESS=mi8:50051
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - NEWS_EXCHANGE=polymove.events
+      - NEWS_ROUTING_KEY=news.created
     depends_on:
-      - mi8
+      - rabbitmq
     restart: on-failure
+
+  laposte:
+    build:
+      context: .
+      dockerfile: ./laposte/Dockerfile
+    ports:
+      - "8086:8086"
+    environment:
+      - PORT=8086
+      - DB_HOST=laposte-db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
+      - DB_NAME=laposte
+      - DB_SSLMODE=disable
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - EVENTS_EXCHANGE=polymove.events
+      - STUDENT_ROUTING_KEY=student.registered
+      - STUDENT_QUEUE=laposte.student.registered
+      - OFFER_ROUTING_KEY=offer.created
+      - OFFER_QUEUE=laposte.offer.created
+    depends_on:
+      - laposte-db
+      - rabbitmq
+
+  laposte-db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=laposte
+    ports:
+      - "5434:5432"
+    volumes:
+      - ./laposte/db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
 
 volumes:
   mi8-redis-data:

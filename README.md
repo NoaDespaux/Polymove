@@ -5,6 +5,9 @@ Polymove is a microservice-based platform that connects university students with
 ## Services
 - **polytech**: student registry service backed by Postgres
 - **Erasmumu**: internship offer service
+- **MI8**: news and city score service backed by Redis (gRPC + RabbitMQ consumer)
+- **Colporteur**: news publisher that emits `news.created` events to RabbitMQ
+- **RabbitMQ**: message broker used for asynchronous event-driven communication
 
 ## Local development
 

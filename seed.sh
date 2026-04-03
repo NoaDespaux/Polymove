@@ -41,7 +41,7 @@ post() {
 }
 
 # =============================================================================
-#  1. MI8 — news + city scores (via colporteur gRPC)
+#  1. MI8 — news + city scores (via colporteur -> RabbitMQ -> MI8)
 #  Tags must match MI8's tagImpacts keys:
 #    innovation, culture, healthcare, entertainment, crisis, crime, disaster
 # =============================================================================
